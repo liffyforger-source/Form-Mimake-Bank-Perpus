@@ -4,6 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Form peminjaman buku</title>
+    <script>
+    function updateJenis(){  //ketika judul buku dipilih maka form jenis buku akan terisi otomatis
+        const jb= document.getElementById('judul_buku').value;
+        const jenis= document.getElementById('jenis_buku');
+
+        const jj= {
+            'Matematika': 'Buku Pelajaran',
+            'Dilan 1990': 'Fiksi',
+            'Ensiklopedia Sains': 'Buku Nonfiksi',  
+            'Kamus Besar Bahasa Indonesia': 'Kamus'
+            
+            
+        };
+        jenis.value = jj[jb] || '';        
+    }
+    function durasiPinjam() {
+        const tp= document. getElementById('tanggal_pinjam').value;
+        const tk= document.getElementById('tanggal_kembali').value;
+        const durasi = document.getElementById('durasi');
+
+        if (tp && tk) {
+            const pinjam= new Date(tp);
+            const kembali= new Date(tk);
+
+            const sw= kembali - pinjam;  //selisih waktu dalam milidetik
+            // menghitung durasi dalam hari
+            const d= Math.ceil(sw / (1000 * 60 * 60 * 24));
+
+            durasi.value= d >= 0? d + 'hari':"tangggal tidak valid";
+        } else {
+            durasi.value = '';
+        }
+    }
+</script>
 </head>
 <style>
     form {
@@ -25,11 +59,11 @@
         font-family: times new roman;
         color: #333;
     }
-    .panggil {
+    .data {
         font-family: times new roman;
-        color: #555;
+        color: #000000;
         text-align: left;
-        margin-left: 500px;     
+        margin-left: 425px;     
     }
     
     input, select, button {
@@ -37,7 +71,7 @@
         padding: 10px;
         margin: 5px 0;
         border: 1px solid #ccc;
-        border-radius: 1px;
+        border-radius: 10px;
     }
     hr {
         background-color: #001BB7;
@@ -65,8 +99,14 @@
         margin: 0 auto;
         padding: 20px;
         background-color: #36454F;
-        border-radius: 10px;
+        border-radius: 100px;
     }
+    table, tr, td {
+        width: 500px;
+        border-collapse: collapse;
+        margin-top: 20px;
+        border: 1px solid #ccc;
+    }   
 </style>
 <body>
     <header>PEMINJAMAN BUKU</header>
@@ -79,34 +119,37 @@
         <input type="number" name="nisn" required><br><br>
         <label>KELAS:</label>
         <input type="text" name="kelas" required><br><br>
-        <label>JENIS BUKU</label>
-        <select name="jenis_buku" required>
-           <option value="buku mapel">Buku Pelajaran</option>
-           <option value="buku fiksi">Buku Fiksi</option>
-           <option value="buku nonfiksi">Buku Nonfiksi</option>
-           <option value="kamus">Kamus</option>
-        </select><br><br>
         <label>JUDUL BUKU:</label>
-        <input type="text" name="judul_buku" required><br><br>
+        <select name="judul_buku" id="judul_buku" required onchange="updateJenis()">
+              <option value="">-- Pilih Judul Buku --</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Dilan 1990">Dilan 1990</option>
+              <option value="Ensiklopedia Sains">Ensiklopedia Sains</option>
+              <option value="Kamus Besar Bahasa Indonesia">Kamus Besar Bahasa Indonesia</option>
+        </select><br><br>
+
+        <label>JENIS BUKU:</label>
+        <input type="text" name="jenis_buku" id="jenis_buku" readonly required><br><br>
+
         <label>JUMLAH BUKU:</label>
         <input type="number" name="jumlah_buku" required><br><br>
-        <label>KODE BUKU</label>
-        <input type="number" name="kode_buku" required><br><br>
         <label>TANGGAL PINJAM:</label>
-        <input type="date" name="tanggal_pinjam" required><br><br>
+        <input type="date" name="tanggal_pinjam" id="tanggal_pinjam"min="<?php echo date('Y-m-d'); ?>" required onchange="durasiPinjam()"><br><br>
         <label>TANGGAL KEMBALI:</label>
-        <input type="date" name="tanggal_kembali" required><br><br> 
+        <input type="date" name="tanggal_kembali" id="tanggal_kembali"  min="<?php echo date('Y-m-d', strtotime('+1day')); ?>" required onchange="durasiPinjam()"><br><br>
+        <label>DURASI PINJAM:</label>
+        <input type="text" name="durasi" id="durasi"readonly required><br><br>
         <label>Catatan: jika buku hilang saya siap mempertanggung jawabkannya.</label>
         <input type="checkbox" name="catatan" required>
         <br><br>
-        <button type="submit" name="submit">Kirim</button>
+        <button type="submit" name="submit">Kirim</button><br>
+        <br>
     </form>
     </div>
     <hr>
  <?php
- $nama= $kelas= $nisn= $Jb= $jdl= $jml= $k= $tp= $tk="";
 
-    if(isset($_POST['submit'])) {
+   if (isset($_POST['submit'])) {
     // Ambil data dari form
     $nama = $_POST['nama'];
     $nisn = $_POST['nisn'];
@@ -114,24 +157,27 @@
     $Jb = $_POST['jenis_buku'];
     $jdl = $_POST['judul_buku'];
     $jml = $_POST['jumlah_buku'];
-    $k = $_POST['kode_buku'];
-    $tp = $_POST['tanggal_pinjam'];
-    $tk = $_POST['tanggal_kembali'];
-        //pemanggilan data
-    echo "<div class='panggil'>
-     <h1>Data Peminjaman Buku:</h1><br>
-     <p>Nama: $nama</p>
-     <p>NISN: $nisn</p>
-     <p>Kelas: $kelas</p>
-     <p>Jenis Buku: $Jb</p>
-     <p>Judul Buku: $jdl</p>
-     <p>Jumlah Buku: $jml</p>
-     <p>Kode Buku: $k</p>
-     <p>Tanggal Pinjam: $tp</p>
-     <p>Tanggal Kembali: $tk</p>
-        </div>";
-    echo "<footer><i><b>Segala bentuk kehilangan harus dipertanggung jawabkan</footer>";
-    } 
+
+    $tp = new DateTime($_POST['tanggal_pinjam']);
+    $tk = new DateTime($_POST['tanggal_kembali']);
+    $s = $tp->diff($tk)->days;
+
+    // Output
+    echo "<div class='data'>
+        <table>
+            <tr><td>Nama:</td><td>$nama</td></tr>
+            <tr><td>NISN:</td><td>$nisn</td></tr>
+            <tr><td>Kelas:</td><td>$kelas</td></tr>
+            <tr><td>Judul Buku:</td><td>$jdl</td></tr>
+            <tr><td>Jenis Buku:</td><td>$Jb</td></tr>
+            <tr><td>Jumlah Buku:</td><td>$jml</td></tr>
+            <tr><td>Tanggal Pinjam:</td><td>{$tp->format('Y-m-d')}</td></tr>
+            <tr><td>Tanggal Kembali:</td><td>{$tk->format('Y-m-d')}</td></tr>
+            <tr><td>Durasi Pinjam:</td><td>$s hari</td></tr>
+        </table>
+    </div>";
+}
+
 ?>
 </body>
 </html>
